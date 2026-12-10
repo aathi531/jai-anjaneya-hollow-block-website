@@ -1912,3 +1912,126 @@ select:focus-visible {
         opacity: 0 !important;
     }
 }
+
+/* =====================================
+   MANUFACTURING SHOWCASE
+===================================== */
+
+.factory-showcase {
+    padding: 80px 7%;
+    background: #f7f8fa;
+}
+
+.factory-heading {
+    max-width: 750px;
+    margin: 0 auto 45px;
+    text-align: center;
+}
+
+.factory-heading h2 {
+    font-size: clamp(28px, 4vw, 42px);
+    color: #172033;
+    margin: 15px 0;
+    line-height: 1.2;
+}
+
+.factory-heading p {
+    color: #687386;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+.factory-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.factory-card {
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #e8ebf0;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.factory-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.10);
+}
+
+.factory-image {
+    width: 100%;
+    height: 240px;
+    overflow: hidden;
+    background: #e8ebf0;
+}
+
+.factory-image img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.factory-card:hover .factory-image img {
+    transform: scale(1.06);
+}
+
+.factory-content {
+    padding: 25px;
+}
+
+.factory-number {
+    color: #c27a20;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.factory-content h3 {
+    color: #172033;
+    font-size: 21px;
+    margin: 13px 0;
+    line-height: 1.4;
+}
+
+.factory-content p {
+    color: #687386;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+    .factory-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .factory-showcase {
+        padding: 55px 5%;
+    }
+
+    .factory-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .factory-image {
+        height: 220px;
+    }
+
+    .factory-content {
+        padding: 20px;
+    }
+}
+

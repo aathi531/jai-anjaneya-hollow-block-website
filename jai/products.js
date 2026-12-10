@@ -23,6 +23,10 @@ import {
 
 const OWNER_UID = "oZXCECe6ghc4ChoLEp5j8uW58bz2";
 
+// CLOUDINARY CONFIGURATION
+const CLOUDINARY_CLOUD_NAME = "grdlayo0";
+const CLOUDINARY_UPLOAD_PRESET = "jai_anjaneya_upload";
+
 // ======================================
 // HTML ELEMENTS
 // ======================================
@@ -53,149 +57,65 @@ let editingProductId = null;
 const categoryOptions = {
 
     "Hollow Blocks": [
-        {
-            key: "size",
-            label: "Block Size",
-            placeholder: "Example: 6 x 8 x 12 inches"
-        },
-        {
-            key: "type",
-            label: "Block Type",
-            placeholder: "Example: Solid / Hollow"
-        }
+        { key: "size", label: "Block Size", placeholder: "Example: 6 x 8 x 12 inches" },
+        { key: "type", label: "Block Type", placeholder: "Example: Solid / Hollow" }
     ],
 
     "Compound Walls": [
-        {
-            key: "height",
-            label: "Wall Height",
-            placeholder: "Example: 5 feet"
-        },
-        {
-            key: "panelSize",
-            label: "Panel Size",
-            placeholder: "Example: 6 feet"
-        },
-        {
-            key: "design",
-            label: "Design",
-            placeholder: "Example: Plain / Designer"
-        }
+        { key: "height", label: "Wall Height", placeholder: "Example: 5 feet" },
+        { key: "panelSize", label: "Panel Size", placeholder: "Example: 6 feet" },
+        { key: "design", label: "Design", placeholder: "Example: Plain / Designer" }
     ],
 
     "Paver Blocks": [
-        {
-            key: "size",
-            label: "Paver Size",
-            placeholder: "Example: 200 x 100 mm"
-        },
-        {
-            key: "thickness",
-            label: "Thickness",
-            placeholder: "Example: 60 mm / 80 mm"
-        },
-        {
-            key: "colour",
-            label: "Colour",
-            placeholder: "Example: Red / Grey"
-        },
-        {
-            key: "design",
-            label: "Design",
-            placeholder: "Example: Zigzag"
-        }
+        { key: "size", label: "Paver Size", placeholder: "Example: 200 x 100 mm" },
+        { key: "thickness", label: "Thickness", placeholder: "Example: 60 mm / 80 mm" },
+        { key: "colour", label: "Colour", placeholder: "Example: Red / Grey" },
+        { key: "design", label: "Design", placeholder: "Example: Zigzag" }
     ],
 
     "jally": [
-        {
-            key: "size",
-            label: "Jelly Size",
-            placeholder: "Example: 20 mm / 40 mm"
-        },
-        {
-            key: "type",
-            label: "Jelly Type",
-            placeholder: "Example: Blue Metal"
-        },
-        {
-            key: "unit",
-            label: "Selling Unit",
-            placeholder: "Select Unit or Load"
-        }
+        { key: "size", label: "Jalli Size", placeholder: "Example: 20 mm / 40 mm" },
+        { key: "type", label: "Jalli Type", placeholder: "Example: Blue Metal" },
+        { key: "unit", label: "Selling Unit", placeholder: "Select Unit or Load" }
     ],
 
     "Sand": [
-        {
-            key: "type",
-            label: "Sand Type",
-            placeholder: "Example: M-Sand / P-Sand / River Sand"
-        },
-        {
-            key: "grade",
-            label: "Grade",
-            placeholder: "Enter grade if applicable"
-        },
-        {
-            key: "unit",
-            label: "Selling Unit",
-            placeholder: "Select Unit or Load"
-        }
+        { key: "type", label: "Sand Type", placeholder: "Example: M-Sand / P-Sand / River Sand" },
+        { key: "grade", label: "Grade", placeholder: "Enter grade if applicable" },
+        { key: "unit", label: "Selling Unit", placeholder: "Select Unit or Load" }
     ],
 
     "Steel": [
-        {
-            key: "size",
-            label: "Steel Size",
-            placeholder: "Example: 8 mm / 10 mm / 12 mm"
-        },
-        {
-            key: "grade",
-            label: "Steel Grade",
-            placeholder: "Example: Fe 500 / Fe 550"
-        }
+        { key: "size", label: "Steel Size", placeholder: "Example: 8 mm / 10 mm / 12 mm" },
+        { key: "grade", label: "Steel Grade", placeholder: "Example: Fe 500 / Fe 550" }
     ],
 
     "Cement": [
-        {
-            key: "grade",
-            label: "Cement Grade",
-            placeholder: "Example: 43 Grade / 53 Grade"
-        },
-        {
-            key: "bagSize",
-            label: "Bag Size",
-            placeholder: "Example: 50 kg"
-        }
+        { key: "grade", label: "Cement Grade", placeholder: "Example: 43 Grade / 53 Grade" },
+        { key: "bagSize", label: "Bag Size", placeholder: "Example: 50 kg" }
     ],
 
     "Septic Tanks": [
-        {
-            key: "capacity",
-            label: "Tank Capacity",
-            placeholder: "Example: 1000 / 1500 litres"
-        },
-        {
-            key: "type",
-            label: "Tank Type",
-            placeholder: "Example: Single Chamber / Double Chamber"
-        }
+        { key: "capacity", label: "Tank Capacity", placeholder: "Example: 1000 / 1500 litres" },
+        { key: "type", label: "Tank Type", placeholder: "Example: Single Chamber / Double Chamber" }
     ]
 };
 
 // ======================================
-// CHECK UNIT / LOAD CATEGORY
+// COMMON HELPERS
 // ======================================
 
 function isUnitLoadCategory(category) {
     return category === "jally" || category === "Sand";
 }
 
-// ======================================
-// CREATE INPUT
-// ======================================
+function showMessage(message, type = "error") {
+    statusMessage.textContent = message;
+    statusMessage.style.color = type === "success" ? "green" : "red";
+}
 
 function createInput(labelText, placeholder, value = "") {
-
     const wrapper = document.createElement("div");
     wrapper.className = "field";
 
@@ -209,14 +129,88 @@ function createInput(labelText, placeholder, value = "") {
 
     wrapper.append(label, input);
 
-    return {
-        wrapper,
-        input
-    };
+    return { wrapper, input };
 }
 
 // ======================================
-// SHOW CATEGORY DETAILS
+// CLOUDINARY IMAGE UPLOAD
+// ======================================
+
+async function uploadProductImage(file) {
+
+    if (!file) return "";
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        throw new Error("Please select a JPG, PNG or WEBP image.");
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        throw new Error("Image size must be less than 10 MB.");
+    }
+
+    const uploadURL =
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+    const response = await fetch(uploadURL, {
+        method: "POST",
+        body: formData
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            result.error?.message || "Cloudinary image upload failed."
+        );
+    }
+
+    if (!result.secure_url) {
+        throw new Error("Cloudinary did not return an image URL.");
+    }
+
+    return result.secure_url;
+}
+
+// ======================================
+// VALIDATE CLOUDINARY URL
+// ======================================
+
+function validateImageURL(value) {
+
+    if (!value) return "";
+
+    try {
+        const url = new URL(value);
+
+        if (
+            url.protocol !== "https:" ||
+            url.hostname !== "res.cloudinary.com"
+        ) {
+            throw new Error();
+        }
+
+        return url.href;
+
+    } catch {
+        throw new Error(
+            "Please enter a valid HTTPS Cloudinary image URL."
+        );
+    }
+}
+
+// ======================================
+// CATEGORY DETAILS
 // ======================================
 
 function showCategoryFields() {
@@ -240,48 +234,25 @@ function showCategoryFields() {
 }
 
 // ======================================
-// GET ENTRY TITLE
+// ENTRY TITLE
 // ======================================
 
 function getEntryTitle(category, values) {
 
-    if (category === "Hollow Blocks") {
-        return values.size || "New Block Size";
-    }
-
-    if (category === "Compound Walls") {
-        return values.height || "New Wall Height";
-    }
-
-    if (category === "Paver Blocks") {
-        return values.size || "New Paver Size";
-    }
-
-    if (category === "jally") {
-        return values.size || "New Jelly Size";
-    }
-
-    if (category === "Sand") {
-        return values.type || "New Sand Type";
-    }
-
-    if (category === "Steel") {
-        return values.size || "New Steel Size";
-    }
-
-    if (category === "Cement") {
-        return values.grade || "New Cement Grade";
-    }
-
-    if (category === "Septic Tanks") {
-        return values.capacity || "New Tank Capacity";
-    }
+    if (category === "Hollow Blocks") return values.size || "New Block Size";
+    if (category === "Compound Walls") return values.height || "New Wall Height";
+    if (category === "Paver Blocks") return values.size || "New Paver Size";
+    if (category === "jally") return values.size || "New Jalli Size";
+    if (category === "Sand") return values.type || "New Sand Type";
+    if (category === "Steel") return values.size || "New Steel Size";
+    if (category === "Cement") return values.grade || "New Cement Grade";
+    if (category === "Septic Tanks") return values.capacity || "New Tank Capacity";
 
     return "Product Variant";
 }
 
 // ======================================
-// ADD ONE PRODUCT ENTRY
+// ADD PRODUCT ENTRY
 // ======================================
 
 function addEntry(data = {}) {
@@ -289,10 +260,7 @@ function addEntry(data = {}) {
     const category = productCategory.value;
 
     if (!category) {
-        showMessage(
-            "Please select a category first.",
-            "error"
-        );
+        showMessage("Please select a category first.");
         return;
     }
 
@@ -300,9 +268,7 @@ function addEntry(data = {}) {
     card.className = "entry-card";
 
     const heading = document.createElement("h3");
-
     heading.textContent = getEntryTitle(category, data);
-
     card.appendChild(heading);
 
     const grid = document.createElement("div");
@@ -310,7 +276,7 @@ function addEntry(data = {}) {
 
     const entry = {};
 
-    // Company / Brand
+    // COMPANY
 
     const companyField = createInput(
         "Company / Brand",
@@ -319,10 +285,9 @@ function addEntry(data = {}) {
     );
 
     entry.company = companyField.input;
-
     grid.appendChild(companyField.wrapper);
 
-    // Category-specific fields
+    // CATEGORY FIELDS
 
     const fields = categoryOptions[category] || [];
 
@@ -330,12 +295,7 @@ function addEntry(data = {}) {
 
         let item;
 
-        // UNIT / LOAD DROPDOWN
-
-        if (
-            field.key === "unit" &&
-            isUnitLoadCategory(category)
-        ) {
+        if (field.key === "unit" && isUnitLoadCategory(category)) {
 
             const wrapper = document.createElement("div");
             wrapper.className = "field";
@@ -344,37 +304,25 @@ function addEntry(data = {}) {
             label.textContent = "Selling Unit";
 
             const select = document.createElement("select");
-
             select.required = true;
 
-            const defaultOption = document.createElement("option");
-            defaultOption.value = "";
-            defaultOption.textContent = "Select Unit or Load";
+            const options = [
+                ["", "Select Unit or Load"],
+                ["Unit", "Unit"],
+                ["Load", "Load"]
+            ];
 
-            const unitOption = document.createElement("option");
-            unitOption.value = "Unit";
-            unitOption.textContent = "Unit";
+            options.forEach(([value, text]) => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = text;
+                select.appendChild(option);
+            });
 
-            const loadOption = document.createElement("option");
-            loadOption.value = "Load";
-            loadOption.textContent = "Load";
-
-            select.append(
-                defaultOption,
-                unitOption,
-                loadOption
-            );
-
-            select.value = ["Unit", "Load"].includes(data.unit)
-                ? data.unit
-                : "";
+            select.value = data.unit || "";
 
             wrapper.append(label, select);
-
-            item = {
-                wrapper,
-                input: select
-            };
+            item = { wrapper, input: select };
 
         } else {
 
@@ -386,77 +334,20 @@ function addEntry(data = {}) {
         }
 
         entry[field.key] = item.input;
-
         grid.appendChild(item.wrapper);
 
-        // UPDATE ENTRY HEADING
+        item.input.addEventListener("input", () => {
+            const values = {};
 
-        item.input.addEventListener("input", function () {
+            Object.keys(entry).forEach(key => {
+                values[key] = entry[key].value;
+            });
 
-            const value = this.value.trim();
-
-            if (
-                category === "Hollow Blocks" &&
-                field.key === "size"
-            ) {
-                heading.textContent = value || "New Block Size";
-            }
-
-            if (
-                category === "Compound Walls" &&
-                field.key === "height"
-            ) {
-                heading.textContent = value || "New Wall Height";
-            }
-
-            if (
-                category === "Paver Blocks" &&
-                field.key === "size"
-            ) {
-                heading.textContent = value || "New Paver Size";
-            }
-
-            if (
-                category === "jally" &&
-                field.key === "size"
-            ) {
-                heading.textContent = value || "New Jelly Size";
-            }
-
-            if (
-                category === "Sand" &&
-                field.key === "type"
-            ) {
-                heading.textContent = value || "New Sand Type";
-            }
-
-            if (
-                category === "Steel" &&
-                field.key === "size"
-            ) {
-                heading.textContent = value || "New Steel Size";
-            }
-
-            if (
-                category === "Cement" &&
-                field.key === "grade"
-            ) {
-                heading.textContent = value || "New Cement Grade";
-            }
-
-            if (
-                category === "Septic Tanks" &&
-                field.key === "capacity"
-            ) {
-                heading.textContent = value || "New Tank Capacity";
-            }
+            heading.textContent = getEntryTitle(category, values);
         });
-
     });
 
-    // ======================================
     // PRICE
-    // ======================================
 
     const priceWrapper = document.createElement("div");
     priceWrapper.className = "field";
@@ -464,7 +355,6 @@ function addEntry(data = {}) {
     const priceLabel = document.createElement("label");
 
     const priceInput = document.createElement("input");
-
     priceInput.type = "number";
     priceInput.min = "0";
     priceInput.step = "0.01";
@@ -473,50 +363,37 @@ function addEntry(data = {}) {
     priceInput.required = true;
 
     function updatePriceLabel() {
-
         if (isUnitLoadCategory(category)) {
-
-            const selectedUnit = entry.unit?.value || "";
-
-            priceLabel.textContent = selectedUnit
-                ? `Price (₹) per ${selectedUnit}`
+            const unit = entry.unit?.value || "";
+            priceLabel.textContent = unit
+                ? `Price (₹) per ${unit}`
                 : "Price (₹)";
         } else {
-
             priceLabel.textContent = "Price (₹)";
         }
     }
 
     if (entry.unit) {
-        entry.unit.addEventListener(
-            "change",
-            updatePriceLabel
-        );
+        entry.unit.addEventListener("change", updatePriceLabel);
     }
 
     updatePriceLabel();
 
     priceWrapper.append(priceLabel, priceInput);
-
     entry.price = priceInput;
-
     grid.appendChild(priceWrapper);
 
-    // ======================================
-    // STOCK QUANTITY
-    // ======================================
+    // STOCK
 
     const stockWrapper = document.createElement("div");
     stockWrapper.className = "field";
 
     const stockLabel = document.createElement("label");
-
     stockLabel.textContent = isUnitLoadCategory(category)
         ? "Stock Quantity (Selected Selling Unit)"
         : "Stock Quantity";
 
     const stockInput = document.createElement("input");
-
     stockInput.type = "number";
     stockInput.min = "0";
     stockInput.step = "1";
@@ -525,52 +402,139 @@ function addEntry(data = {}) {
     stockInput.required = true;
 
     stockWrapper.append(stockLabel, stockInput);
-
     entry.stock = stockInput;
-
     grid.appendChild(stockWrapper);
 
     // ======================================
-    // PRODUCT IMAGE URL
+    // IMAGE URL + COMPUTER UPLOAD
     // ======================================
 
     const imageWrapper = document.createElement("div");
-    imageWrapper.className = "field";
+    imageWrapper.className = "field full";
 
     const imageLabel = document.createElement("label");
-    imageLabel.textContent = "Product Image URL";
+    imageLabel.textContent = "Product Image – Cloudinary URL";
 
     const imageInput = document.createElement("input");
-
     imageInput.type = "url";
-    imageInput.placeholder = "Paste image URL";
+    imageInput.placeholder = "Paste Cloudinary image URL";
     imageInput.value = data.imageUrl || "";
 
-    imageWrapper.append(imageLabel, imageInput);
+    const uploadLabel = document.createElement("label");
+    uploadLabel.textContent = "OR select image from your computer";
+    uploadLabel.style.marginTop = "14px";
+
+    const imageFileInput = document.createElement("input");
+    imageFileInput.type = "file";
+    imageFileInput.accept = "image/jpeg,image/png,image/webp";
+
+    const helpText = document.createElement("small");
+    helpText.textContent = "JPG, PNG or WEBP. Maximum 10 MB.";
+
+    const preview = document.createElement("div");
+    preview.style.marginTop = "12px";
+
+    const previewImage = document.createElement("img");
+    previewImage.alt = "Product image preview";
+    previewImage.style.width = "150px";
+    previewImage.style.height = "110px";
+    previewImage.style.objectFit = "cover";
+    previewImage.style.borderRadius = "8px";
+    previewImage.style.border = "1px solid #ddd";
+    previewImage.style.display = "none";
+
+    preview.appendChild(previewImage);
+
+    let temporaryImageURL = null;
+
+    function showPreview(url) {
+        previewImage.src = url;
+        previewImage.style.display = "block";
+    }
+
+    function clearPreview() {
+        previewImage.removeAttribute("src");
+        previewImage.style.display = "none";
+    }
+
+    // Existing saved image preview
+
+    if (data.imageUrl) {
+        showPreview(data.imageUrl);
+    }
+
+    // Computer image selected
+
+    imageFileInput.addEventListener("change", () => {
+
+        const file = imageFileInput.files[0];
+
+        if (!file) return;
+
+        if (temporaryImageURL) {
+            URL.revokeObjectURL(temporaryImageURL);
+        }
+
+        temporaryImageURL = URL.createObjectURL(file);
+        imageInput.value = "";
+
+        showPreview(temporaryImageURL);
+    });
+
+    // URL entered manually
+
+    imageInput.addEventListener("input", () => {
+
+        if (imageInput.value.trim()) {
+
+            imageFileInput.value = "";
+
+            if (temporaryImageURL) {
+                URL.revokeObjectURL(temporaryImageURL);
+                temporaryImageURL = null;
+            }
+
+            showPreview(imageInput.value.trim());
+
+        } else if (!imageFileInput.files.length) {
+
+            clearPreview();
+        }
+    });
+
+    imageWrapper.append(
+        imageLabel,
+        imageInput,
+        uploadLabel,
+        imageFileInput,
+        helpText,
+        preview
+    );
+    console.log("IMAGE UPLOAD INPUT:", imageFileInput);
+console.log("IMAGE UPLOAD WRAPPER:", imageWrapper);
 
     entry.imageUrl = imageInput;
+    entry.imageFile = imageFileInput;
 
     grid.appendChild(imageWrapper);
 
-    card.appendChild(grid);
-
-    // ======================================
-    // REMOVE ENTRY BUTTON
-    // ======================================
+    // REMOVE ENTRY
 
     const removeBtn = document.createElement("button");
-
     removeBtn.type = "button";
     removeBtn.className = "danger";
     removeBtn.textContent = "Remove Entry";
 
     removeBtn.addEventListener("click", () => {
+        if (temporaryImageURL) {
+            URL.revokeObjectURL(temporaryImageURL);
+        }
 
         card.remove();
-
         updateEntryNumbers();
     });
 
+    card.appendChild(grid);
     card.appendChild(removeBtn);
 
     entriesContainer.appendChild(card);
@@ -578,15 +542,15 @@ function addEntry(data = {}) {
     card.entryInputs = entry;
 
     card.updateHeading = () => {
-
         const values = {};
 
         Object.keys(entry).forEach(key => {
-            values[key] = entry[key].value;
+            if (key !== "imageFile") {
+                values[key] = entry[key].value;
+            }
         });
 
-        heading.textContent =
-            getEntryTitle(category, values);
+        heading.textContent = getEntryTitle(category, values);
     };
 
     updateEntryNumbers();
@@ -597,48 +561,57 @@ function addEntry(data = {}) {
 // ======================================
 
 function updateEntryNumbers() {
-
     [...entriesContainer.children].forEach(card => {
-
-        if (card.updateHeading) {
-            card.updateHeading();
-        }
+        if (card.updateHeading) card.updateHeading();
     });
 }
 
 // ======================================
-// GET ALL ENTRIES
+// GET ENTRIES + UPLOAD IMAGES
 // ======================================
 
-function getEntries() {
+async function getEntries() {
 
     const entries = [];
 
-    [...entriesContainer.children].forEach(card => {
+    const cards = [...entriesContainer.children];
 
-        const inputs = card.entryInputs;
+    for (let index = 0; index < cards.length; index++) {
 
+        const inputs = cards[index].entryInputs;
         const category = productCategory.value;
 
+        let imageUrl = inputs.imageUrl.value.trim();
+
+        const selectedFile = inputs.imageFile.files[0];
+
+        // Computer file takes priority when selected
+
+        if (selectedFile) {
+
+            saveBtn.textContent =
+                `Uploading image ${index + 1}/${cards.length}...`;
+
+            imageUrl = await uploadProductImage(selectedFile);
+
+        } else if (imageUrl) {
+
+            imageUrl = validateImageURL(imageUrl);
+        }
+
         const item = {
-
             company: inputs.company.value.trim(),
-
             price: Number(inputs.price.value),
-
             stock: Number(inputs.stock.value),
-
-            imageUrl: inputs.imageUrl.value.trim()
+            imageUrl
         };
 
         (categoryOptions[category] || []).forEach(field => {
-
-            item[field.key] =
-                inputs[field.key].value.trim();
+            item[field.key] = inputs[field.key].value.trim();
         });
 
         entries.push(item);
-    });
+    }
 
     return entries;
 }
@@ -647,29 +620,21 @@ function getEntries() {
 // VALIDATE AND PREPARE PRODUCT
 // ======================================
 
-function getProductData() {
+async function getProductData() {
 
     const name = productName.value.trim();
-
     const category = productCategory.value;
-
     const description = productDescription.value.trim();
 
-    const entries = getEntries();
-
     if (!name || !category || !description) {
-
-        throw new Error(
-            "Please fill all product details."
-        );
+        throw new Error("Please fill all product details.");
     }
 
-    if (entries.length === 0) {
-
-        throw new Error(
-            "Please add at least one product entry."
-        );
+    if (entriesContainer.children.length === 0) {
+        throw new Error("Please add at least one product entry.");
     }
+
+    const entries = await getEntries();
 
     for (const entry of entries) {
 
@@ -677,51 +642,28 @@ function getProductData() {
             isUnitLoadCategory(category) &&
             !["Unit", "Load"].includes(entry.unit)
         ) {
-
             throw new Error(
                 "Please select Unit or Load for every entry."
             );
         }
 
-        if (
-            !Number.isFinite(entry.price) ||
-            entry.price <= 0
-        ) {
-
-            throw new Error(
-                "Enter a valid price for every entry."
-            );
+        if (!Number.isFinite(entry.price) || entry.price <= 0) {
+            throw new Error("Enter a valid price for every entry.");
         }
 
-        if (
-            !Number.isInteger(entry.stock) ||
-            entry.stock < 0
-        ) {
-
-            throw new Error(
-                "Enter a valid stock quantity for every entry."
-            );
+        if (!Number.isInteger(entry.stock) || entry.stock < 0) {
+            throw new Error("Enter a valid stock quantity for every entry.");
         }
     }
 
     return {
-
         name,
-
         category,
-
         entries,
-
-        // Compatibility with older product code
-
         variants: entries,
-
         price: entries[0].price,
-
         description,
-
         published: productPublished.checked,
-
         updatedAt: serverTimestamp()
     };
 }
@@ -738,10 +680,12 @@ productForm.addEventListener("submit", async event => {
 
     try {
 
-        const productData = getProductData();
-
         saveBtn.disabled = true;
-        saveBtn.textContent = "Saving...";
+        saveBtn.textContent = "Preparing product...";
+
+        const productData = await getProductData();
+
+        saveBtn.textContent = "Saving product...";
 
         if (editingProductId) {
 
@@ -750,10 +694,7 @@ productForm.addEventListener("submit", async event => {
                 productData
             );
 
-            showMessage(
-                "Product updated successfully!",
-                "success"
-            );
+            showMessage("Product updated successfully!", "success");
 
         } else {
 
@@ -764,32 +705,22 @@ productForm.addEventListener("submit", async event => {
                 productData
             );
 
-            showMessage(
-                "Product added successfully!",
-                "success"
-            );
+            showMessage("Product added successfully!", "success");
         }
 
         resetForm();
-
         await loadProducts();
 
     } catch (error) {
 
         console.error(error);
 
-        showMessage(
-            error.message || "Something went wrong.",
-            "error"
-        );
+        showMessage(error.message || "Something went wrong.", "error");
 
     } finally {
 
         saveBtn.disabled = false;
-
-        saveBtn.textContent = wasEditing
-            ? "Save Product"
-            : "Save Product";
+        saveBtn.textContent = "Save Product";
     }
 });
 
@@ -800,38 +731,27 @@ productForm.addEventListener("submit", async event => {
 async function loadProducts() {
 
     loadingMessage.textContent = "Loading products...";
-
     productTableBody.innerHTML = "";
 
     try {
 
-        const snapshot = await getDocs(
-            collection(db, "products")
-        );
+        const snapshot = await getDocs(collection(db, "products"));
 
         if (snapshot.empty) {
-
-            loadingMessage.textContent =
-                "No products added yet.";
-
+            loadingMessage.textContent = "No products added yet.";
             return;
         }
 
         loadingMessage.textContent = "";
 
         const products = snapshot.docs.map(item => ({
-
             id: item.id,
-
             ...item.data()
         }));
 
         products.sort((a, b) => {
-
             const dateA = a.createdAt?.seconds || 0;
-
             const dateB = b.createdAt?.seconds || 0;
-
             return dateB - dateA;
         });
 
@@ -840,11 +760,9 @@ async function loadProducts() {
             const row = document.createElement("tr");
 
             const nameCell = document.createElement("td");
-
             nameCell.textContent = product.name || "";
 
             const categoryCell = document.createElement("td");
-
             categoryCell.textContent = product.category || "";
 
             const entriesCell = document.createElement("td");
@@ -857,14 +775,12 @@ async function loadProducts() {
             entriesCell.textContent = `${count} entries`;
 
             const statusCell = document.createElement("td");
-
             statusCell.textContent =
                 product.published ? "Published" : "Draft";
 
             const actionsCell = document.createElement("td");
 
             const editBtn = document.createElement("button");
-
             editBtn.type = "button";
             editBtn.className = "secondary";
             editBtn.textContent = "Edit";
@@ -874,7 +790,6 @@ async function loadProducts() {
             });
 
             const deleteBtn = document.createElement("button");
-
             deleteBtn.type = "button";
             deleteBtn.className = "danger";
             deleteBtn.textContent = "Delete";
@@ -901,8 +816,7 @@ async function loadProducts() {
 
         console.error(error);
 
-        loadingMessage.textContent =
-            "Unable to load products.";
+        loadingMessage.textContent = "Unable to load products.";
     }
 }
 
@@ -915,16 +829,10 @@ async function editProduct(id) {
     try {
 
         const productRef = doc(db, "products", id);
-
         const snapshot = await getDoc(productRef);
 
         if (!snapshot.exists()) {
-
-            showMessage(
-                "Product not found.",
-                "error"
-            );
-
+            showMessage("Product not found.");
             return;
         }
 
@@ -933,49 +841,34 @@ async function editProduct(id) {
         editingProductId = id;
 
         productName.value = product.name || "";
-
         productCategory.value = product.category || "";
 
         showCategoryFields();
 
-        productDescription.value =
-            product.description || "";
-
-        productPublished.checked =
-            product.published ?? false;
+        productDescription.value = product.description || "";
+        productPublished.checked = product.published ?? false;
 
         entriesContainer.innerHTML = "";
 
-        // Support old and new product records
-
-        let entries =
-            product.entries ||
-            product.variants ||
-            [];
+        let entries = product.entries || product.variants || [];
 
         if (entries.length === 0) {
-
             entries = [{
                 price: product.price || "",
-                company: ""
+                company: "",
+                imageUrl: ""
             }];
         }
 
-        entries.forEach(entry => {
-            addEntry(entry);
-        });
+        entries.forEach(entry => addEntry(entry));
 
         saveBtn.textContent = "Update Product";
-
         cancelBtn.style.display = "inline-block";
 
         document.getElementById("formTitle").textContent =
             "Edit Product";
 
-        showMessage(
-            "Product loaded for editing.",
-            "success"
-        );
+        showMessage("Product loaded for editing.", "success");
 
         window.scrollTo({
             top: 0,
@@ -986,10 +879,7 @@ async function editProduct(id) {
 
         console.error(error);
 
-        showMessage(
-            "Unable to edit product.",
-            "error"
-        );
+        showMessage("Unable to edit product.");
     }
 }
 
@@ -1007,14 +897,9 @@ async function deleteProduct(id) {
 
     try {
 
-        await deleteDoc(
-            doc(db, "products", id)
-        );
+        await deleteDoc(doc(db, "products", id));
 
-        showMessage(
-            "Product deleted successfully!",
-            "success"
-        );
+        showMessage("Product deleted successfully!", "success");
 
         await loadProducts();
 
@@ -1022,10 +907,7 @@ async function deleteProduct(id) {
 
         console.error(error);
 
-        showMessage(
-            "Unable to delete product.",
-            "error"
-        );
+        showMessage("Unable to delete product.");
     }
 }
 
@@ -1046,25 +928,12 @@ function resetForm() {
     addEntryBtn.disabled = !productCategory.value;
 
     saveBtn.textContent = "Save Product";
-
     cancelBtn.style.display = "none";
 
     document.getElementById("formTitle").textContent =
         "Add New Product";
 
     productPublished.checked = true;
-}
-
-// ======================================
-// SHOW MESSAGES
-// ======================================
-
-function showMessage(message, type) {
-
-    statusMessage.textContent = message;
-
-    statusMessage.style.color =
-        type === "success" ? "green" : "red";
 }
 
 // ======================================
@@ -1080,7 +949,6 @@ productCategory.addEventListener("change", () => {
     addEntryBtn.disabled = !productCategory.value;
 
     if (productCategory.value) {
-
         addEntry();
     }
 });
@@ -1090,7 +958,6 @@ productCategory.addEventListener("change", () => {
 // ======================================
 
 addEntryBtn.addEventListener("click", () => {
-
     addEntry();
 });
 
@@ -1102,10 +969,7 @@ cancelBtn.addEventListener("click", () => {
 
     resetForm();
 
-    showMessage(
-        "Edit cancelled.",
-        "success"
-    );
+    showMessage("Edit cancelled.", "success");
 });
 
 // ======================================
@@ -1126,17 +990,12 @@ logoutBtn.addEventListener("click", async () => {
 onAuthStateChanged(auth, async user => {
 
     if (!user) {
-
         window.location.href = "jai.html";
-
         return;
     }
 
     if (user.uid !== OWNER_UID) {
-
-        document.body.innerHTML =
-            "<h2>Access Denied</h2>";
-
+        document.body.innerHTML = "<h2>Access Denied</h2>";
         return;
     }
 

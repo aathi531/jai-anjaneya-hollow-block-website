@@ -67,8 +67,14 @@ function loadCustomerProducts() {
 
                         category: product.category,
 
-                        image: entry.imageUrl || "",
-
+image:
+    entry.imageUrl ||
+    entry.photoUrl ||
+    entry.image ||
+    entry.photo ||
+    product.imageUrl ||
+    product.photoUrl ||
+    "",
                         description: product.description || "",
 
                         dimensions:
